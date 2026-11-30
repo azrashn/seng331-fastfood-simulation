@@ -15,6 +15,7 @@ Senaryo adı örneği: `ot3_base`, `ot2_drive25`, `ot4_drive50` (ot = order take
 
 - Ayraç: virgül. Ondalık ayraç: nokta. Başlık satırı var. UTF-8.
 - Satırlar `time` değerine göre artan sıralı.
+- **Aynı `time` değerine sahip satırlar, simülasyonda gerçekleştikleri sırayla yazılır** (önce neden, sonra sonuç). Örnek: bir çalışan bir müşteriyi bitirip hemen sıradakini alıyorsa `FULFILL_END` satırı aynı anki `FULFILL_START` satırından önce gelir. Okuyucu (Unity) bu sırayı korur: yeniden sıralama gerekiyorsa yalnızca kararlı (stable) sıralama kullanılır. *(Taslak, Fatih onayı bekliyor.)*
 - Zaman birimi: **dakika** (simülasyon başlangıcından itibaren).
 
 | Sütun | Tip | Açıklama |
@@ -71,3 +72,8 @@ time,customer_id,channel,event,server_id
 - Animasyon için **tek replikasyon** yeterli (sabit seed). İstatistikler notebook'ta çoklu replikasyonla hesaplanır.
 - Warm-up dahil tüm olaylar yazılır; Unity isterse `warmup_min`'den önceyi hızlı geçer.
 - Unity, `ARRIVE` ile `ORDER_START` arası müşteriyi sipariş kuyruğunda, `ORDER_END` ile `FULFILL_START` arası kanal kuyruğunda gösterir.
+
+## Sahte (mock) veri ve doğrulama
+
+- `unity/Assets/StreamingAssets/mock/events.csv` + `meta.json`: elle yazılmış 4 müşterilik, 20 satırlık örnek. Fatih'in gerçek çıktısı gelene kadar Unity bununla geliştirilir. İçinde aynı anda biten/başlayan hizmet (8.020) ve walk-in tezgâh kuyruğunda bekleme (6.210 → 8.020) vardır.
+- `python src/validate_event_log.py <klasör>`: bir `events.csv` + `meta.json` çiftini bu belgeye göre kontrol eder (başlık, sıralama, müşteri başına olay sırası, sunucu çakışması, FIFO). Fatih'in `output/<senaryo>/` çıktıları da bununla kontrol edilebilir.
