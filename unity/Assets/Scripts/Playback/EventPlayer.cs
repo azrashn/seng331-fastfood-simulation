@@ -68,6 +68,12 @@ namespace Fastfood.Playback
             Loaded?.Invoke(log);
         }
 
+        /// <summary>Back to t = 0 with the same scenario (HUD "Baştan başlat").</summary>
+        public void Restart()
+        {
+            if (Log != null) Load(Log);
+        }
+
         /// <summary>Fires every event with Time &lt;= simTime that has not fired yet, in order.</summary>
         public void AdvanceTo(float simTime)
         {

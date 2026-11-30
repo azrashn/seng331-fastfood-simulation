@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using Fastfood.Hud;
 using Fastfood.View;
 using NUnit.Framework;
 using UnityEngine;
@@ -189,6 +190,53 @@ namespace Fastfood.Playback.Tests
             view.Handle(new SimEvent(0f, 1, Channel.Walk, SimEventType.OrderStart, 3, 1));
 
             Assert.AreEqual(1, view.OrderQueue.Count, "customer stays in the queue");
+        }
+
+        [Test]
+        public void Hud_FormatsClockAndSpeed()
+        {
+            Assert.AreEqual("00:00", HudController.FormatClock(0f));
+            Assert.AreEqual("02:05", HudController.FormatClock(125.4f));
+            Assert.AreEqual("08:00", HudController.FormatClock(480f));
+            Assert.AreEqual("5×", HudController.FormatSpeed(5f));
+        }
+
+        [Test]
+        public void Hud_StatusAtMock621_ShowsEventCounts()
+        {
+            var log = Mock();
+            var view = NewView();
+            view.OnLoaded(log);
+            foreach (var e in log.Events) if (e.Time <= 6.21f) view.Handle(e);
+
+            var player = New("Player").AddComponent<EventPlayer>();
+            player.Load(log);
+            var clock = New("Clock").AddComponent<SimClock>();
+            clock.Advance(6.21f);
+
+            string text = HudController.BuildStatus(player, clock, view);
+
+            StringAssert.Contains("Senaryo: mock", text);
+            StringAssert.Contains("Saat 00:06 / 00:15", text);
+            StringAssert.Contains("Kuyruk — sipariş: 0 · walk-in: 1 · drive: 0", text);
+            StringAssert.Contains("Meşgul — kasa: 0/3 · walk-in çalışan: 2/2 · drive çalışan: 1/2", text);
+            StringAssert.Contains("Tamamlanan — walk-in: 0 · drive: 0 · sistemde: 4", text);
+            StringAssert.DoesNotContain("ısınma", text, "mock has warmup_min = 0");
+        }
+
+        [Test]
+        public void Hud_ShowsWarmupWhileClockIsBeforeIt()
+        {
+            var log = Mock();
+            log.Meta.warmup_min = 60f;
+            var view = NewView();
+            view.OnLoaded(log);
+            var player = New("Player").AddComponent<EventPlayer>();
+            player.Load(log);
+            var clock = New("Clock").AddComponent<SimClock>();
+            clock.Advance(10f);
+
+            StringAssert.Contains("(ısınma dönemi)", HudController.BuildStatus(player, clock, view));
         }
     }
 }
