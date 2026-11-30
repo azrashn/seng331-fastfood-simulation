@@ -32,8 +32,9 @@ namespace Fastfood.Playback
             Row = row;
         }
 
+        // Invariant culture: "0.812" like events.csv, not "0,812" on a Turkish system.
         public override string ToString() =>
-            $"t={Time:F3} #{CustomerId} {Channel} {Type} server={ServerId}";
+            FormattableString.Invariant($"t={Time:F3} #{CustomerId} {Channel} {Type} server={ServerId}");
     }
 
     /// <summary>meta.json. Field names match the file so JsonUtility can fill them.</summary>

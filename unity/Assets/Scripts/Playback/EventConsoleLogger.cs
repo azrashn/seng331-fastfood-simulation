@@ -18,7 +18,7 @@ namespace Fastfood.Playback
         void Log(SimEvent e)
         {
             float clock = player.Clock != null ? player.Clock.SimTime : e.Time;
-            Debug.Log($"[clock {clock,8:F3}] {e}");
+            Debug.Log(System.FormattableString.Invariant($"[clock {clock,8:F3}] {e}"));
         }
     }
 }
