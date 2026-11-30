@@ -1,9 +1,10 @@
 // Builds the playback scene and prefabs from code (issue #4).
 // Menu: Fastfood > Build Scene.  Batch: -executeMethod SceneBuilder.Build
 // Rerunning overwrites Assets/Scenes/Main.unity and the prefabs.
-// Layout only: no simulation logic lives in Unity (see docs/PLAN.md §4).
+// No simulation logic lives in Unity (see docs/PLAN.md §4); Playback only replays events.csv.
 
 using System.IO;
+using Fastfood.Playback;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -100,6 +101,12 @@ public static class SceneBuilder
 
         // Spawn parent for customers created at playback time.
         new GameObject("Customers");
+
+        // Playback: clock + event player (+ console log for checking, #5).
+        var playback = new GameObject("Playback");
+        playback.AddComponent<SimClock>();
+        playback.AddComponent<EventPlayer>();
+        playback.AddComponent<EventConsoleLogger>();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
