@@ -3,6 +3,7 @@
     "rootNamespace": "Fastfood.Playback.Tests",
     "references": [
         "Fastfood.Playback",
+        "Fastfood.View",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

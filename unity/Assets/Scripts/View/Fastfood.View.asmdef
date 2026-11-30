@@ -1,0 +1,16 @@
+{
+    "name": "Fastfood.View",
+    "rootNamespace": "Fastfood.View",
+    "references": [
+        "Fastfood.Playback"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
