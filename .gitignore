@@ -13,6 +13,10 @@ unity/[Ll]ogs/
 unity/[Uu]ser[Ss]ettings/
 unity/*.csproj
 unity/*.sln
+unity/*.slnx
+unity/.vs/
+unity/[Mm]emoryCaptures/
+unity/[Rr]ecordings/
 # OS
 .DS_Store
 Thumbs.db
