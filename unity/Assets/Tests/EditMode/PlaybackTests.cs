@@ -154,6 +154,27 @@ namespace Fastfood.Playback.Tests
         }
 
         [Test]
+        public void ToString_UsesDotEvenOnTurkishSystem()
+        {
+            var saved = System.Threading.Thread.CurrentThread.CurrentCulture;
+            try
+            {
+                System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("tr-TR");
+                var e = new SimEvent(0.812f, 1, Channel.Walk, SimEventType.Arrive, -1, 0);
+
+                Assert.AreEqual("t=0.812 #1 Walk Arrive server=-1", e.ToString());
+
+                // Parsing must not depend on the system language either.
+                var parsed = EventLogLoader.ParseCsv(new[] { EventLogLoader.Header, "0.812,1,WALK,ARRIVE,-1" });
+                Assert.AreEqual(0.812f, parsed[0].Time, 1e-6f);
+            }
+            finally
+            {
+                System.Threading.Thread.CurrentThread.CurrentCulture = saved;
+            }
+        }
+
+        [Test]
         public void Clock_StopsAtEndTime()
         {
             var go = new GameObject("TestClock");
