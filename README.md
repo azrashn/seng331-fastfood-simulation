@@ -18,6 +18,7 @@ docs/        Plan, olay kaydı formatı, event graph görselleri, demo videosu
 
 - [Detaylı plan ve takvim](docs/PLAN.md)
 - [Olay kaydı formatı (SimPy → Unity)](docs/event-log-format.md)
+- [Event graph](docs/event-graph.md)
 
 ## Önemli tarihler
 
