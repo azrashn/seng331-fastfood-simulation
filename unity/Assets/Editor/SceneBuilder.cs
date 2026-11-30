@@ -5,7 +5,11 @@
 
 using System.IO;
 using Fastfood.Playback;
+using Fastfood.Hud;
 using Fastfood.View;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -113,7 +117,7 @@ public static class SceneBuilder
 
         // Playback: clock + event player (+ console log, #5) + what is drawn on screen (#6).
         var playback = new GameObject("Playback");
-        playback.AddComponent<SimClock>();
+        var clock = playback.AddComponent<SimClock>();
         var player = playback.AddComponent<EventPlayer>();
         playback.AddComponent<EventConsoleLogger>();
         var view = playback.AddComponent<PlaybackView>();
@@ -124,10 +128,109 @@ public static class SceneBuilder
             orderStations, walkStations, driveStations);
         EditorUtility.SetDirty(view);
 
+        BuildHud(player, clock, view);
+
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         AssetDatabase.SaveAssets();
         Debug.Log($"SceneBuilder: wrote {ScenePath} (walk={walkPrefab.name}, car={carPrefab.name})");
+    }
+
+
+    // HUD (#7): status panel top-left, playback buttons bottom-centre, EventSystem for clicks.
+    static void BuildHud(EventPlayer player, SimClock clock, PlaybackView view)
+    {
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        var canvasGo = new GameObject("HUD", typeof(RectTransform));
+        var canvas = canvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        var scaler = canvasGo.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 0.5f;
+        canvasGo.AddComponent<GraphicRaycaster>();
+
+        // Status panel
+        var panel = UiRect("StatusPanel", canvasGo.transform, new Vector2(0, 1), new Vector2(0, 1),
+            new Vector2(0, 1), new Vector2(20, -20), new Vector2(800, 136));
+        panel.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.88f);
+        var status = UiText("Status", panel, font, 22, TextAnchor.UpperLeft, "");
+        var statusRect = status.rectTransform;
+        statusRect.anchorMin = Vector2.zero;
+        statusRect.anchorMax = Vector2.one;
+        statusRect.offsetMin = new Vector2(14, 10);
+        statusRect.offsetMax = new Vector2(-14, -10);
+        status.lineSpacing = 1.15f;
+
+        // Controls
+        var bar = UiRect("Controls", canvasGo.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
+            new Vector2(0.5f, 0), new Vector2(0, 20), new Vector2(760, 52));
+        var layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+        layout.spacing = 10;
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.childControlWidth = false;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = false;
+
+        var play = UiButton("Play", bar, font, "Oynat", 150, out var playLabel);
+        var speeds = new Button[SimClock.SpeedPresets.Length];
+        for (int i = 0; i < speeds.Length; i++)
+            speeds[i] = UiButton($"Speed_{i}", bar, font, HudController.FormatSpeed(SimClock.SpeedPresets[i]), 80, out _);
+        var restart = UiButton("Restart", bar, font, "Baştan başlat", 190, out _);
+
+        var hud = canvasGo.AddComponent<HudController>();
+        hud.Configure(player, clock, view, status, play, playLabel, restart, speeds);
+        EditorUtility.SetDirty(hud);
+
+        var eventSystem = new GameObject("EventSystem");
+        eventSystem.AddComponent<EventSystem>();
+        eventSystem.AddComponent<InputSystemUIInputModule>();
+    }
+
+    static RectTransform UiRect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax,
+        Vector2 pivot, Vector2 position, Vector2 size)
+    {
+        var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = anchorMin;
+        rt.anchorMax = anchorMax;
+        rt.pivot = pivot;
+        rt.anchoredPosition = position;
+        rt.sizeDelta = size;
+        return rt;
+    }
+
+    static Text UiText(string name, Transform parent, Font font, int size, TextAnchor align, string text)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        var t = go.AddComponent<Text>();
+        t.font = font;
+        t.fontSize = size;
+        t.alignment = align;
+        t.color = new Color(0.15f, 0.15f, 0.15f);
+        t.text = text;
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        t.raycastTarget = false;
+        return t;
+    }
+
+    static Button UiButton(string name, Transform parent, Font font, string label, float width, out Text text)
+    {
+        var rt = UiRect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width, 52));
+        var image = rt.gameObject.AddComponent<Image>();
+        image.color = new Color(1f, 1f, 1f, 0.9f);
+        var button = rt.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        text = UiText("Label", rt, font, 22, TextAnchor.MiddleCenter, label);
+        var trt = text.rectTransform;
+        trt.anchorMin = Vector2.zero;
+        trt.anchorMax = Vector2.one;
+        trt.offsetMin = Vector2.zero;
+        trt.offsetMax = Vector2.zero;
+        return button;
     }
 
     // Slots + lane strip + QueueLane with a "+N" overflow label above/below the tail.

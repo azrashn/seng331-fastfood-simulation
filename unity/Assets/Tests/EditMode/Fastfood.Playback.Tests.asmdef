@@ -4,6 +4,7 @@
     "references": [
         "Fastfood.Playback",
         "Fastfood.View",
+        "Fastfood.Hud",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

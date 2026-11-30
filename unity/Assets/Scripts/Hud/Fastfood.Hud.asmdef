@@ -1,0 +1,19 @@
+{
+    "name": "Fastfood.Hud",
+    "rootNamespace": "Fastfood.Hud",
+    "references": [
+        "Fastfood.Playback",
+        "Fastfood.View",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
