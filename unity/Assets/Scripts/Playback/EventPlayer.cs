@@ -46,10 +46,14 @@ namespace Fastfood.Playback
             if (Log == null) LoadScenario(scenario);
         }
 
-        public void LoadScenario(string name)
+        public void LoadScenario(string name) => LoadScenario(name, Application.streamingAssetsPath);
+
+        /// <summary>Loads &lt;root&gt;/&lt;name&gt;/ and restarts from t = 0. Throws if the folder is invalid.</summary>
+        public void LoadScenario(string name, string root)
         {
+            var log = EventLogLoader.LoadFolder(System.IO.Path.Combine(root, name));
             scenario = name;
-            Load(EventLogLoader.LoadScenario(name));
+            Load(log);
             Debug.Log($"EventPlayer: loaded '{name}' ({Log.Events.Count} events, {Log.Meta.sim_length_min} min)");
         }
 

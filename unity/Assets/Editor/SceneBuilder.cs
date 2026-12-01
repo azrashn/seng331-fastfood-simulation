@@ -183,9 +183,59 @@ public static class SceneBuilder
         hud.Configure(player, clock, view, status, play, playLabel, restart, speeds);
         EditorUtility.SetDirty(hud);
 
+        // Scenario dropdown (#8), top-right; options are filled at runtime from StreamingAssets.
+        var dropdown = ScenarioDropdown(canvasGo.transform, font);
+        var selector = canvasGo.AddComponent<ScenarioSelector>();
+        selector.Configure(player, clock, dropdown);
+        EditorUtility.SetDirty(selector);
+
         var eventSystem = new GameObject("EventSystem");
         eventSystem.AddComponent<EventSystem>();
         eventSystem.AddComponent<InputSystemUIInputModule>();
+    }
+
+    // uGUI's default dropdown, resized for the 1920×1080 reference canvas.
+    static Dropdown ScenarioDropdown(Transform parent, Font font)
+    {
+        const float itemHeight = 44f;
+        var res = new DefaultControls.Resources
+        {
+            standard = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd"),
+            background = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd"),
+            dropdown = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/DropdownArrow.psd"),
+            checkmark = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Checkmark.psd"),
+            mask = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UIMask.psd"),
+        };
+        var go = DefaultControls.CreateDropdown(res);
+        go.name = "ScenarioDropdown";
+        var rt = go.GetComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1, 1);
+        rt.anchoredPosition = new Vector2(-20, -20);
+        rt.sizeDelta = new Vector2(460, 52);
+
+        foreach (var t in go.GetComponentsInChildren<Text>(true))
+        {
+            t.font = font;
+            t.fontSize = 22;
+            t.color = new Color(0.15f, 0.15f, 0.15f);
+        }
+
+        var template = (RectTransform)go.transform.Find("Template");
+        template.sizeDelta = new Vector2(0, itemHeight * 7 + 8);
+        var content = (RectTransform)template.Find("Viewport/Content");
+        content.sizeDelta = new Vector2(0, itemHeight);
+        var item = (RectTransform)content.Find("Item");
+        item.sizeDelta = new Vector2(0, itemHeight);
+        var scrollbar = (RectTransform)template.Find("Scrollbar");
+        scrollbar.sizeDelta = new Vector2(16, 0);
+        var arrow = (RectTransform)go.transform.Find("Arrow");
+        arrow.sizeDelta = new Vector2(28, 28);
+        arrow.anchoredPosition = new Vector2(-22, 0);
+
+        var dropdown = go.GetComponent<Dropdown>();
+        dropdown.ClearOptions(); // drop uGUI's "Option A/B/C"; ScenarioSelector fills it at runtime
+        return dropdown;
     }
 
     static RectTransform UiRect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax,
