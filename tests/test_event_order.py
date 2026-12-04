@@ -3,8 +3,8 @@
 Rows with equal time are written in the order they happen, so an END row is
 logged before its server is released and therefore precedes the START row of
 the next customer on that server. These tests pin that the validator accepts
-this order and rejects the reverse. The simulation's own output has to pass
-the same validator once issue #11 logs events.
+this order and rejects the reverse. The simulation's own output is checked in
+test_processes.py.
 """
 
 import shutil
