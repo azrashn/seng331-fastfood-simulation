@@ -15,7 +15,7 @@ Senaryo adı örneği: `ot3_base`, `ot2_drive25`, `ot4_drive50` (ot = order take
 
 - Ayraç: virgül. Ondalık ayraç: nokta. Başlık satırı var. UTF-8.
 - Satırlar `time` değerine göre artan sıralı.
-- **Aynı `time` değerine sahip satırlar, simülasyonda gerçekleştikleri sırayla yazılır** (önce neden, sonra sonuç). Örnek: bir çalışan bir müşteriyi bitirip hemen sıradakini alıyorsa `FULFILL_END` satırı aynı anki `FULFILL_START` satırından önce gelir. Okuyucu (Unity) bu sırayı korur: yeniden sıralama gerekiyorsa yalnızca kararlı (stable) sıralama kullanılır. *(Taslak, Fatih onayı bekliyor.)*
+- **Aynı `time` değerine sahip satırlar, simülasyonda gerçekleştikleri sırayla yazılır** (önce neden, sonra sonuç). Örnek: bir çalışan bir müşteriyi bitirip hemen sıradakini alıyorsa `FULFILL_END` satırı aynı anki `FULFILL_START` satırından önce gelir. Simülasyon `ORDER_END` ve `FULFILL_END` kaydını sunucuyu bırakmadan **önce** yazar. Okuyucu (Unity) bu sırayı korur: yeniden sıralama gerekiyorsa yalnızca kararlı (stable) sıralama kullanılır.
 - Zaman birimi: **dakika** (simülasyon başlangıcından itibaren).
 
 | Sütun | Tip | Açıklama |
