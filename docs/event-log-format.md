@@ -60,8 +60,8 @@ time,customer_id,channel,event,server_id
   "sim_length_min": 480,
   "warmup_min": 60,
   "order_takers": 3,
-  "walk_servers": 2,
-  "drive_servers": 2,
+  "walk_staff": 2,
+  "drive_staff": 2,
   "walk_mean_interarrival": 2.5,
   "drive_mean_interarrival": 3.0
 }
