@@ -4,8 +4,8 @@
   "sim_length_min": 15,
   "warmup_min": 0,
   "order_takers": 3,
-  "walk_servers": 2,
-  "drive_servers": 2,
+  "walk_staff": 2,
+  "drive_staff": 2,
   "walk_mean_interarrival": 2.5,
   "drive_mean_interarrival": 3.0
 }
