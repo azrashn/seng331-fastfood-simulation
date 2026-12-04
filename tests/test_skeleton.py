@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from config import Config
-from model import Restaurant, run
+from model import Restaurant
 from rng import STREAMS, RandomStreams
 from scenarios import make_scenarios
 
@@ -74,11 +74,13 @@ def test_resource_capacities_follow_config():
 
 
 def test_run_advances_clock_to_end_of_shift():
-    assert run().env.now == 480
+    r = Restaurant(Config())
+    r.simulate()
+    assert r.env.now == 480
 
 
 def test_same_seed_gives_same_output():
-    a, b = run(Config(seed=123)), run(Config(seed=123))
+    a, b = Restaurant(Config(seed=123)), Restaurant(Config(seed=123))
     for name in STREAMS:
         np.testing.assert_array_equal(draws(a.rng, name), draws(b.rng, name))
 
