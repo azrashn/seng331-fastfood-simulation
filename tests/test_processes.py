@@ -188,6 +188,7 @@ def test_hand_computed_metrics():
         "delay_order": 2.5 / 3, "delay_walk": 1.5, "delay_drive": 0.0,
         "system_time_walk": 9.0, "system_time_drive": 6.5,
         "n_walk": 2, "n_drive": 1,
+        "n_unfinished_walk": 0, "n_unfinished_drive": 0,
         "avg_Q_order": 2.5 / 20, "avg_Q_walk": 3 / 20, "avg_Q_drive": 0.0,
         "avg_L": 24.5 / 20,
         "util_order": 5 / 20, "util_walk": 10 / 20, "util_drive": 4 / 20,
@@ -219,6 +220,27 @@ def test_unfinished_customers_only_enter_time_averages():
     assert (m["n_walk"], m["n_drive"]) == (1, 1)
     assert (m["delay_walk"], m["system_time_walk"]) == (0.0, 7.0)
     assert m["avg_L"] == pytest.approx((7 + 10 + 6.5) / 12)
+
+
+@pytest.mark.parametrize("sim_length, warmup, unfinished", [
+    (20, 0, (0, 0)),
+    (12, 0, (1, 0)),        # customer 2 (walk) still being served
+    (7, 0, (2, 1)),         # nobody has left yet
+    (7, 1.5, (1, 1)),       # customer 1 arrived before the warm-up
+])
+def test_unfinished_customers_are_counted_per_channel(sim_length, warmup, unfinished):
+    m = by_hand(sim_length=sim_length, warmup=warmup)["metrics"]
+    assert (m["n_unfinished_walk"], m["n_unfinished_drive"]) == unfinished
+
+
+@pytest.mark.parametrize("config", SCENARIOS, ids=lambda s: s.scenario)
+def test_finished_and_unfinished_add_up_to_arrivals(config):
+    result = run(config, seed=3)
+    m = result["metrics"]
+    for channel, key in (("WALK", "walk"), ("DRIVE", "drive")):
+        arrived = [c for c in result["customers"]
+                   if c["channel"] == channel and c["arrival"] >= config.warmup_min]
+        assert m[f"n_{key}"] + m[f"n_unfinished_{key}"] == len(arrived)
 
 
 def test_zero_fulfillment_time_logs_start_before_end():

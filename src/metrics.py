@@ -5,7 +5,8 @@ customers in the system.
 
 Warm-up and end of shift (docs/assumptions.md, sections 6 and 7):
 - customer averages use customers who arrived at or after the warm-up and left
-  the system before the end of the run;
+  the system before the end of the run; those who arrived after the warm-up
+  and are still there are only counted (n_unfinished_walk / _drive);
 - time averages are taken over [warmup, sim_length], whoever is in the system.
 """
 
@@ -43,8 +44,8 @@ def _mean(values):
 
 def summarize(config, customers, history):
     """Output measures of one run. A mean over no customers is None."""
-    counted = [c for c in customers
-               if c["arrival"] >= config.warmup_min and c["fulfill_end"] is not None]
+    arrived = [c for c in customers if c["arrival"] >= config.warmup_min]
+    counted = [c for c in arrived if c["fulfill_end"] is not None]
     by_channel = {ch: [c for c in counted if c["channel"] == ch]
                   for ch in ("WALK", "DRIVE")}
 
@@ -62,6 +63,9 @@ def summarize(config, customers, history):
         out[f"system_time_{key}"] = _mean(
             [c["fulfill_end"] - c["arrival"] for c in group])
         out[f"n_{key}"] = len(group)
+        # still in the system at the end: left out of the means above
+        out[f"n_unfinished_{key}"] = sum(
+            c["channel"] == ch and c["fulfill_end"] is None for c in arrived)
     # time-average numbers
     for name in ("Q_order", "Q_walk", "Q_drive", "L"):
         out[f"avg_{name}"] = average(name)
