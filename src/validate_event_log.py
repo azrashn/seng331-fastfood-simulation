@@ -24,7 +24,7 @@ SEQUENCE = ["ARRIVE", "ORDER_START", "ORDER_END", "FULFILL_START", "FULFILL_END"
 CHANNELS = {"WALK", "DRIVE"}
 META_KEYS = {
     "scenario", "seed", "sim_length_min", "warmup_min", "order_takers",
-    "walk_servers", "drive_servers", "walk_mean_interarrival",
+    "walk_staff", "drive_staff", "walk_mean_interarrival",
     "drive_mean_interarrival",
 }
 
@@ -41,8 +41,8 @@ def validate(folder):
         return errors
     limits = {
         "ORDER": meta["order_takers"],
-        "WALK": meta["walk_servers"],
-        "DRIVE": meta["drive_servers"],
+        "WALK": meta["walk_staff"],
+        "DRIVE": meta["drive_staff"],
     }
 
     with open(folder / "events.csv", newline="", encoding="utf-8") as f:
